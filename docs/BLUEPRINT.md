@@ -215,6 +215,8 @@ The engine picks the eligible option with the highest net value. All rates are *
 | Recycle | Always | price × scrap share − 200 |
 | Dispose | Always | −100 |
 
+"Repairable" means `functionalStatus` is not `NOT_REPAIRABLE`. `REPAIR` means repair, then resell.
+
 ```js
 options = [resell, repair, recycle, dispose]        // fixed order
 each: eligible ? net = round(revenue) - cost : net = null, with a reason
@@ -234,7 +236,7 @@ The fixed order breaks ties: resell, repair, recycle, dispose.
 | Apparel ₹800, not repairable | n/a | n/a | −184 | −100 | Dispose |
 | Furniture ₹12,000, working, D, repair ₹1,000 | 3,400 | 7,700 | 400 | −100 | Repair |
 
-**Override:** allowed only to another eligible option, with a reason of at least 10 characters. A hazardous item can never be overridden to resale.
+**Override:** allowed only to another eligible option, with a reason of at least 10 characters. A hazardous item can never be overridden to resale. `isOverride` is true only when the action differs from the recommendation; otherwise `overrideReason` is ignored. Check eligibility before the reason.
 
 **Limits to state honestly:** no market data, demand or repair success rate is modelled.
 
@@ -246,6 +248,7 @@ Status changes only through the lifecycle service; clients never set `status` di
 | --- | --- | --- | --- |
 | Received | Inspected | Assessment | Valid assessment |
 | Inspected | Inspected | Assessment | Recalculates |
+| Decided | Inspected | Assessment | Re-assessment; clears decision |
 | Inspected | Decided | Decision | Eligible action; reason if override |
 | Decided | In Repair | Transition | Decision is Repair |
 | Decided | Sold | Transition | Decision is Resell |
@@ -255,7 +258,7 @@ Status changes only through the lifecycle service; clients never set `status` di
 | In Repair | Inspected | Assessment | Repair failed; clears decision |
 | Repaired | Sold | Transition | None |
 
-Sold, Recycled and Disposed are final. Anything else returns 409. Every change adds a history entry with user and time.
+Sold, Recycled and Disposed are final. Anything else returns 409. Every assessment (including `INSPECTED` to `INSPECTED`) and every status change adds a history entry with user and time.
 
 ## 9. Frontend pages and components
 
