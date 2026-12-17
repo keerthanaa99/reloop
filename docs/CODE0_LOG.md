@@ -82,7 +82,5 @@
 
 &#x20; cost 0; duplicate message is visible only to signed-in users)
 
-\- Outcome: <change and test result>
-
-\- Screenshot: code0-3.png
+\- Outcome: - Outcome: CLIENT\_ORIGIN="\*" is now rejected, with a test; 61 tests pass.- Screenshot: code0-3.png
 

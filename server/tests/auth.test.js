@@ -148,6 +148,25 @@ describe('auth API', () => {
     });
     expect(meRes.body.data.passwordHash).toBeUndefined();
   });
+
+  it('sets trust proxy to 1 so rate limiting tracks forwarded client IPs', async () => {
+    expect(app.get('trust proxy')).toBe(1);
+
+    const firstIp = await request(app)
+      .post('/api/auth/login')
+      .set('X-Forwarded-For', '203.0.113.10')
+      .send({ email: TEST_USER.email, password: 'WrongPassword!' });
+
+    const secondIp = await request(app)
+      .post('/api/auth/login')
+      .set('X-Forwarded-For', '203.0.113.11')
+      .send({ email: TEST_USER.email, password: 'WrongPassword!' });
+
+    expect(firstIp.status).toBe(401);
+    expect(secondIp.status).toBe(401);
+    expect(firstIp.headers.ratelimit).toContain('r=19');
+    expect(secondIp.headers.ratelimit).toContain('r=19');
+  });
 });
 
 describe('models and central error handler mapping', () => {
