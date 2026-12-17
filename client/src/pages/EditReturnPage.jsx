@@ -30,6 +30,11 @@ export default function EditReturnPage() {
     }
   }
 
+  function handleReload() {
+    setServerError(null);
+    refetch();
+  }
+
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <div>
@@ -53,7 +58,7 @@ export default function EditReturnPage() {
         <ErrorMessage
           title="Could not load return"
           message={error.message}
-          onRetry={refetch}
+          onRetry={error.status === 404 ? null : refetch}
         />
       )}
 
@@ -70,6 +75,7 @@ export default function EditReturnPage() {
           submitLabel="Save Changes"
           submitting={submitting}
           serverError={serverError}
+          onReload={handleReload}
           onCancel={() => navigate(`/returns/${id}`)}
           onSubmit={handleUpdate}
         />

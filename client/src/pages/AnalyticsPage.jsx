@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { getAnalyticsSummary } from '../api/analytics.js';
 import DispositionPie from '../components/charts/DispositionPie.jsx';
 import PendingStatusBar from '../components/charts/PendingStatusBar.jsx';
@@ -65,11 +64,7 @@ export default function AnalyticsPage() {
         <EmptyState
           title="No analytics data available"
           message="Register and assess returns to populate recovery charts and disposition metrics."
-          action={
-            <Link to="/returns/new">
-              <Button>Register Return</Button>
-            </Link>
-          }
+          action={<Button to="/returns/new">Register Return</Button>}
         />
       )}
 

@@ -36,3 +36,53 @@
 
 \- Screenshots: code0-1.png
 
+
+
+\## 2. Test coverage review of returns API 
+
+\- Task: find untested cases in returns.test.js and returns.service.js
+
+\- Model: OpenRouter, Auto (free), Code-Zero agent
+
+\- Prompt used: asked for up to 3 untested cases with input, expected result and
+
+&#x20; code line
+
+\- What Code0 found: repair-failed flow, successful override, unknown status
+
+\- What I checked: compared each with blueprint sections 8 and 10 and the tests
+
+\- Rejected: repair failure via /transitions (it happens through assessment)
+
+\- Outcome: <tests added and results, after running them>
+
+\- Screenshot: code0-2.png
+
+
+
+\## 3. Security review of the server
+
+\- Task: find security problems in server/src
+
+\- Model: OpenRouter, Auto (free), Code-Zero agent
+
+\- Prompt used: asked for up to 4 findings with file, line, reproduction and fix
+
+\- What Code0 found: rate limiting, repair cost validation, CORS wildcard,
+
+&#x20; duplicate-ID message
+
+\- What I checked: tried repair cost 0 in the app; reviewed which routes need a
+
+&#x20; token and the existing validation test
+
+\- Accepted: refuse CLIENT\_ORIGIN="\*"
+
+\- Rejected: the other three (login is already limited; validator already blocks
+
+&#x20; cost 0; duplicate message is visible only to signed-in users)
+
+\- Outcome: <change and test result>
+
+\- Screenshot: code0-3.png
+

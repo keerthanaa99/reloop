@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { listReturns } from '../api/returns.js';
 import Filters from '../components/returns/Filters.jsx';
 import Pagination from '../components/returns/Pagination.jsx';
@@ -75,9 +74,7 @@ export default function ReturnsListPage() {
           </p>
         </div>
 
-        <Link to="/returns/new">
-          <Button>Register Return</Button>
-        </Link>
+        <Button to="/returns/new">Register Return</Button>
       </div>
 
       <Filters
@@ -114,9 +111,7 @@ export default function ReturnsListPage() {
                 Clear filters
               </Button>
             ) : (
-              <Link to="/returns/new">
-                <Button>Register Return</Button>
-              </Link>
+              <Button to="/returns/new">Register Return</Button>
             )
           }
         />

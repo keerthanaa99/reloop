@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CATEGORIES } from '../../utils/constants.js';
 import { todayInputValue, toDateInputValue } from '../../utils/format.js';
 import Button from '../ui/Button.jsx';
@@ -27,16 +27,23 @@ export default function ReturnForm({
   submitLabel = 'Save Return',
   submitting = false,
   serverError = null,
+  onReload = null,
   onCancel,
   onSubmit,
 }) {
   const [values, setValues] = useState(() => buildInitialValues(initialData));
   const [localErrors, setLocalErrors] = useState({});
 
+  useEffect(() => {
+    setValues(buildInitialValues(initialData));
+    setLocalErrors({});
+  }, [initialData]);
+
   const serverFieldErrors = serverError?.fieldErrors || {};
   const mergedErrors = { ...serverFieldErrors, ...localErrors };
+  const isConflict = serverError?.status === 409;
   const bannerMessage =
-    serverError && Object.keys(serverFieldErrors).length === 0
+    serverError && (Object.keys(serverFieldErrors).length === 0 || isConflict)
       ? serverError.message
       : null;
 
@@ -104,9 +111,14 @@ export default function ReturnForm({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="space-y-5 rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
+      className="space-y-5 rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:p-6"
     >
-      <ErrorMessage title="Unable to save return" message={bannerMessage} />
+      <ErrorMessage
+        title={isConflict ? 'Update conflict' : 'Unable to save return'}
+        message={bannerMessage}
+        onRetry={isConflict && onReload ? onReload : null}
+        retryLabel="Reload Return"
+      />
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Field

@@ -60,7 +60,7 @@ export default function ReturnDetailPage() {
         <ErrorMessage
           title="Could not load return"
           message={error.message}
-          onRetry={refetch}
+          onRetry={error.status === 404 ? null : refetch}
         />
       )}
 

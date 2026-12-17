@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { CATEGORY_LABELS } from '../../utils/constants.js';
 import { formatDate, formatDateTime, formatINR } from '../../utils/format.js';
 import Button from '../ui/Button.jsx';
@@ -21,11 +20,9 @@ export default function ProductSummary({ item }) {
         </div>
 
         {item.status === 'RECEIVED' && (
-          <Link to={`/returns/${item._id}/edit`}>
-            <Button variant="secondary" size="sm">
-              Edit Registration
-            </Button>
-          </Link>
+          <Button to={`/returns/${item._id}/edit`} variant="secondary" size="sm">
+            Edit Registration
+          </Button>
         )}
       </div>
 

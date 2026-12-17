@@ -46,7 +46,7 @@ export default function RecoveryBar({
         </div>
       ) : (
         <div className="h-64 w-full">
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveContainer width="100%" height="100%" minWidth={0}>
             <BarChart
               data={data}
               margin={{ top: 10, right: 12, left: 10, bottom: 4 }}

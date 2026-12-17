@@ -61,9 +61,7 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        <Link to="/returns/new">
-          <Button>Register Return</Button>
-        </Link>
+        <Button to="/returns/new">Register Return</Button>
       </div>
 
       {loading && <Spinner label="Loading dashboard..." />}
@@ -80,11 +78,7 @@ export default function DashboardPage() {
         <EmptyState
           title="No returns recorded yet"
           message="Register the first return to see counts, recovery charts, and triage activity."
-          action={
-            <Link to="/returns/new">
-              <Button>Register Return</Button>
-            </Link>
-          }
+          action={<Button to="/returns/new">Register Return</Button>}
         />
       )}
 
