@@ -4,6 +4,7 @@ export default function ErrorMessage({
   title = 'Something went wrong',
   message,
   onRetry = null,
+  retryLabel = 'Try again',
 }) {
   if (!message) {
     return null;
@@ -20,7 +21,7 @@ export default function ErrorMessage({
       </div>
       {onRetry && (
         <Button variant="secondary" size="sm" onClick={onRetry}>
-          Try again
+          {retryLabel}
         </Button>
       )}
     </div>

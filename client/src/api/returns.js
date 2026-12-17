@@ -34,3 +34,24 @@ export function updateReturn(id, payload) {
     body: JSON.stringify(payload),
   });
 }
+
+export function assessReturn(id, payload) {
+  return apiRequest(`/returns/${id}/assessment`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function decideReturn(id, payload) {
+  return apiRequest(`/returns/${id}/decision`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function transitionReturn(id, payload) {
+  return apiRequest(`/returns/${id}/transitions`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}

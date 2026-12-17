@@ -472,4 +472,128 @@ describe('returns API — decisions, overrides, re-assessment, and full repair-t
       ['DECIDED', 'INSPECTED'],
     ]);
   });
+
+  it('from IN_REPAIR, a new assessment returns 200, sets INSPECTED, clears decision, and adds history', async () => {
+    const regRes = await createReturnItem({ productId: 'RL-3002' });
+    const id = regRes.body.data._id;
+
+    await request(app)
+      .put(`/api/returns/${id}/assessment`)
+      .set(authHeader())
+      .send({
+        functionalStatus: 'FAULTY',
+        cosmeticGrade: 'B',
+        safetyHazard: false,
+        repairCost: 1500,
+      });
+
+    await request(app)
+      .post(`/api/returns/${id}/decision`)
+      .set(authHeader())
+      .send({ action: 'REPAIR' });
+
+    await request(app)
+      .post(`/api/returns/${id}/transitions`)
+      .set(authHeader())
+      .send({ to: 'IN_REPAIR', note: 'Started repair' });
+
+    const reassessRes = await request(app)
+      .put(`/api/returns/${id}/assessment`)
+      .set(authHeader())
+      .send({
+        functionalStatus: 'NOT_REPAIRABLE',
+        cosmeticGrade: 'C',
+        safetyHazard: false,
+      });
+
+    expect(reassessRes.status).toBe(200);
+    expect(reassessRes.body.data.status).toBe('INSPECTED');
+    expect(reassessRes.body.data.decision).toBeUndefined();
+    expect(reassessRes.body.data.history.map((h) => [h.from, h.to])).toEqual([
+      [null, 'RECEIVED'],
+      ['RECEIVED', 'INSPECTED'],
+      ['INSPECTED', 'DECIDED'],
+      ['DECIDED', 'IN_REPAIR'],
+      ['IN_REPAIR', 'INSPECTED'],
+    ]);
+  });
+
+  it('from IN_REPAIR, POST transitions to INSPECTED returns 409', async () => {
+    const regRes = await createReturnItem({ productId: 'RL-3003' });
+    const id = regRes.body.data._id;
+
+    await request(app)
+      .put(`/api/returns/${id}/assessment`)
+      .set(authHeader())
+      .send({
+        functionalStatus: 'FAULTY',
+        cosmeticGrade: 'B',
+        safetyHazard: false,
+        repairCost: 1500,
+      });
+
+    await request(app)
+      .post(`/api/returns/${id}/decision`)
+      .set(authHeader())
+      .send({ action: 'REPAIR' });
+
+    await request(app)
+      .post(`/api/returns/${id}/transitions`)
+      .set(authHeader())
+      .send({ to: 'IN_REPAIR' });
+
+    const manualToInspected = await request(app)
+      .post(`/api/returns/${id}/transitions`)
+      .set(authHeader())
+      .send({ to: 'INSPECTED' });
+
+    expect(manualToInspected.status).toBe(409);
+    expect(manualToInspected.body.error.code).toBe('INVALID_TRANSITION');
+  });
+
+  it('overrides REPAIR to RECYCLE with a valid reason giving isOverride=true and netValue=600', async () => {
+    const regRes = await createReturnItem({ productId: 'RL-3004' });
+    const id = regRes.body.data._id;
+
+    const assessRes = await request(app)
+      .put(`/api/returns/${id}/assessment`)
+      .set(authHeader())
+      .send({
+        functionalStatus: 'FAULTY',
+        cosmeticGrade: 'B',
+        safetyHazard: false,
+        repairCost: 1500,
+      });
+    expect(assessRes.body.data.recommendation.action).toBe('REPAIR');
+
+    const decideRes = await request(app)
+      .post(`/api/returns/${id}/decision`)
+      .set(authHeader())
+      .send({
+        action: 'RECYCLE',
+        overrideReason: 'Repair parts are not available',
+      });
+
+    expect(decideRes.status).toBe(200);
+    expect(decideRes.body.data.status).toBe('DECIDED');
+    expect(decideRes.body.data.decision).toMatchObject({
+      action: 'RECYCLE',
+      netValue: 600,
+      isOverride: true,
+      overrideReason: 'Repair parts are not available',
+    });
+  });
+
+  it('POST transitions with an unknown status returns 400 VALIDATION_ERROR from Zod boundary validation', async () => {
+    const regRes = await createReturnItem({ productId: 'RL-3005' });
+    const id = regRes.body.data._id;
+
+    const res = await request(app)
+      .post(`/api/returns/${id}/transitions`)
+      .set(authHeader())
+      .send({ to: 'UNKNOWN_STATUS' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+  });
 });

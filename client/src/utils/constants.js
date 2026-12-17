@@ -21,6 +21,40 @@ export const RETURN_STATUSES = [
   { value: 'DISPOSED', label: 'Disposed' },
 ];
 
+export const FUNCTIONAL_STATUSES = [
+  { value: 'WORKING', label: 'Working' },
+  { value: 'FAULTY', label: 'Faulty' },
+  { value: 'NOT_REPAIRABLE', label: 'Not Repairable' },
+];
+
+export const FUNCTIONAL_STATUS_LABELS = Object.fromEntries(
+  FUNCTIONAL_STATUSES.map((item) => [item.value, item.label])
+);
+
+export const COSMETIC_GRADES = [
+  { value: 'A', label: 'Grade A (Like New)' },
+  { value: 'B', label: 'Grade B (Light Wear)' },
+  { value: 'C', label: 'Grade C (Visible Wear)' },
+  { value: 'D', label: 'Grade D (Heavy Wear)' },
+];
+
+export const ACTION_LABELS = {
+  RESELL: 'Resell',
+  REPAIR: 'Repair & Resell',
+  RECYCLE: 'Recycle',
+  DISPOSE: 'Dispose',
+};
+
+export const DECISION_TO_TRANSITION = {
+  REPAIR: { to: 'IN_REPAIR', label: 'Start Repair' },
+  RESELL: { to: 'SOLD', label: 'Mark as Sold' },
+  RECYCLE: { to: 'RECYCLED', label: 'Mark as Recycled' },
+  DISPOSE: { to: 'DISPOSED', label: 'Mark as Disposed' },
+};
+
+export const ASSESSABLE_STATUSES = ['RECEIVED', 'INSPECTED', 'DECIDED', 'IN_REPAIR'];
+export const FINAL_STATUSES = ['SOLD', 'RECYCLED', 'DISPOSED'];
+
 export const STATUS_META = {
   RECEIVED: {
     label: 'Received',
