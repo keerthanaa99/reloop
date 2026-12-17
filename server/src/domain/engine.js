@@ -89,32 +89,39 @@ function evaluateResell({ originalPrice, functionalStatus, cosmeticGrade, safety
   );
 }
 
+export function isRepairEligible({ functionalStatus, cosmeticGrade, safetyHazard, missingParts }) {
+  if (Boolean(safetyHazard)) {
+    return false;
+  }
+  if (functionalStatus === FUNCTIONAL_STATUS.NOT_REPAIRABLE) {
+    return false;
+  }
+
+  const hasMissingParts = Array.isArray(missingParts) && missingParts.length > 0;
+  return (
+    functionalStatus === FUNCTIONAL_STATUS.FAULTY ||
+    hasMissingParts ||
+    REPAIR_ELIGIBLE_GRADES.includes(cosmeticGrade)
+  );
+}
+
 function evaluateRepair({
   originalPrice,
   functionalStatus,
   cosmeticGrade,
   safetyHazard,
-  hasMissingParts,
+  missingParts,
   missingPartsCost,
   repairCost,
 }) {
-  if (safetyHazard) {
-    return ineligibleOption(ACTION.REPAIR, 'Item has a safety hazard');
-  }
-  if (functionalStatus === FUNCTIONAL_STATUS.NOT_REPAIRABLE) {
-    return ineligibleOption(ACTION.REPAIR, 'Item is not repairable');
-  }
-
-  const needsRepair =
-    functionalStatus === FUNCTIONAL_STATUS.FAULTY ||
-    hasMissingParts ||
-    REPAIR_ELIGIBLE_GRADES.includes(cosmeticGrade);
-
-  if (!needsRepair) {
-    return ineligibleOption(
-      ACTION.REPAIR,
-      'Item is working with no missing parts and acceptable cosmetic grade'
-    );
+  if (!isRepairEligible({ functionalStatus, cosmeticGrade, safetyHazard, missingParts })) {
+    let reason = 'Item is working with no missing parts and acceptable cosmetic grade';
+    if (safetyHazard) {
+      reason = 'Item has a safety hazard';
+    } else if (functionalStatus === FUNCTIONAL_STATUS.NOT_REPAIRABLE) {
+      reason = 'Item is not repairable';
+    }
+    return ineligibleOption(ACTION.REPAIR, reason);
   }
 
   const cost = repairCost + missingPartsCost + HANDLING_COST[ACTION.REPAIR];
@@ -155,13 +162,15 @@ const EVALUATORS = Object.freeze({
 });
 
 export function recommendDisposition(input) {
+  const missingParts = Array.isArray(input?.missingParts) ? input.missingParts : [];
   const normalized = {
     originalPrice: input?.originalPrice,
     category: input?.category,
     functionalStatus: input?.functionalStatus,
     cosmeticGrade: input?.cosmeticGrade,
     safetyHazard: Boolean(input?.safetyHazard),
-    hasMissingParts: Array.isArray(input?.missingParts) && input.missingParts.length > 0,
+    missingParts,
+    hasMissingParts: missingParts.length > 0,
     missingPartsCost: input?.missingPartsCost ?? 0,
     repairCost: input?.repairCost ?? 0,
   };
