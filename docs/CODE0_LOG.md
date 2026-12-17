@@ -38,7 +38,7 @@
 
 
 
-\## 2. Test coverage review of returns API 
+\## 2. Test coverage review of returns API
 
 \- Task: find untested cases in returns.test.js and returns.service.js
 
@@ -52,9 +52,13 @@
 
 \- What I checked: compared each with blueprint sections 8 and 10 and the tests
 
-\- Rejected: repair failure via /transitions (it happens through assessment)
+\- Accepted: add a test for a successful override
 
-\- Outcome: <tests added and results, after running them>
+\- Rejected: repair failure via /transitions (it happens through assessment);
+
+&#x20; unknown status returning 409 (it is a validation error, 400)
+
+\- Outcome: the override test was added and the suite passed (55 tests then)
 
 \- Screenshot: code0-2.png
 
@@ -82,5 +86,19 @@
 
 &#x20; cost 0; duplicate message is visible only to signed-in users)
 
-\- Outcome: - Outcome: CLIENT\_ORIGIN="\*" is now rejected, with a test; 61 tests pass.- Screenshot: code0-3.png
+\- Outcome: CLIENT\_ORIGIN="\*" is now rejected, with a test; 61 tests pass.
+
+\- Screenshot: code0-3.png
+
+
+
+
+
+
+
+
+
+
+
+
 

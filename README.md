@@ -222,3 +222,26 @@ Status changes only through `assessment`, `decision`, and `transitions` endpoint
 2. Framework Preset: **Vite** (`npm run build`, output directory `dist`). `client/vercel.json` rewrites all routes to `/index.html` so browser refreshes on deep routes work.
 3. Set `VITE_API_URL` to `https://<render-service>.onrender.com/api`.
 4. Deploy and ensure `CLIENT_ORIGIN` on Render matches the deployed Vercel origin.
+
+## AI Development Experience (Code0)
+
+As recorded in [docs/AI_USAGE.md](docs/AI_USAGE.md), **Antigravity** generated the application implementation across phased prompts based on `docs/BLUEPRINT.md`, **Claude** assisted with the blueprint, phased prompts, debugging, and review, and **Code0** (OpenRouter, Auto (free), Code-Zero agent) was used for the three review activities logged in [docs/CODE0_LOG.md](docs/CODE0_LOG.md):
+
+1. **Review of engine and lifecycle rules** (`docs/code0-1.png`)
+   - **Task**: Find missing edge cases, contradictions, or unclear rules in sections 7 and 8 of `docs/BLUEPRINT.md`.
+   - **How Code0 helped**: Produced working notes highlighting several possible issues in the recommendation engine and lifecycle rules.
+   - **What I independently verified**: Recalculated the router case by hand (repair `-600`, recycle `-40`, dispose `-100`), compared Code0's claims with sections 5 and 6, and cross-checked findings with Claude. Accepted defining `"repairable"` and recording re-assessments in history; rejected the claims that the router chooses Repair (Recycle is higher), that scrap shares need to total 100% (they are per category), and that reason and user fields were missing (both are in sections 5 and 6).
+   - **Final outcome**: Asked Antigravity to clarify the accepted rules in the blueprint and code.
+
+2. **Test coverage review of returns API** (`docs/code0-2.png`)
+   - **Task**: Find up to 3 untested cases in `returns.test.js` and `returns.service.js` with input, expected result, and code line.
+   - **How Code0 helped**: Flagged the repair-failed flow, a successful override, and an unknown status.
+   - **What I independently verified**: Compared each finding with blueprint sections 8 and 10 and the existing tests. Accepted adding a test for a successful override; rejected testing repair failure via `/transitions` (it happens through assessment) and expecting an unknown status to return `409` (it is a validation error, `400`).
+   - **Final outcome**: Added the successful override test and the suite passed (55 tests at that stage).
+
+3. **Security review of the server** (`docs/code0-3.png`)
+   - **Task**: Find up to 4 security problems in `server/src` with file, line, reproduction, and fix.
+   - **How Code0 helped**: Reported findings on rate limiting, repair cost validation, CORS wildcard, and the duplicate-ID message.
+   - **What I independently verified**: Tested repair cost `0` in the app and reviewed which routes require a token along with the existing validation test. Accepted refusing `CLIENT_ORIGIN="*"`; rejected the other three (login is already rate-limited, the validator already blocks cost `0`, and the duplicate-ID message is visible only to signed-in users).
+   - **Final outcome**: `CLIENT_ORIGIN="*"` is now rejected on startup with a test (61 tests passed).
+
