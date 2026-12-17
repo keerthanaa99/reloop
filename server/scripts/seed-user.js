@@ -20,7 +20,7 @@ async function seedUser() {
     const user = await User.findOneAndUpdate(
       { email },
       { name: 'Demo User', email, passwordHash },
-      { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
+      { upsert: true, returnDocument: 'after', runValidators: true, setDefaultsOnInsert: true }
     );
 
     console.log(`Seeded demo user: ${user.email}`);

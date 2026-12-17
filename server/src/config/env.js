@@ -38,13 +38,20 @@ function loadEnv() {
     );
   }
 
+  const clientOrigin = process.env.CLIENT_ORIGIN.trim();
+  if (clientOrigin === '*') {
+    throw new Error(
+      'Invalid environment configuration: CLIENT_ORIGIN cannot be "*". Specify an explicit origin URL.'
+    );
+  }
+
   return Object.freeze({
     port: parsePort(process.env.PORT),
     nodeEnv: process.env.NODE_ENV?.trim() || 'development',
     mongodbUri: process.env.MONGODB_URI.trim(),
     jwtSecret,
     jwtExpiresIn: process.env.JWT_EXPIRES_IN?.trim() || '8h',
-    clientOrigin: process.env.CLIENT_ORIGIN.trim(),
+    clientOrigin,
     seedUserEmail: process.env.SEED_USER_EMAIL?.trim() || '',
     seedUserPassword: process.env.SEED_USER_PASSWORD || '',
   });
