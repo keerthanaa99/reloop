@@ -5,6 +5,7 @@ import { env } from './config/env.js';
 import { getDbState } from './config/db.js';
 import authRoutes from './routes/auth.routes.js';
 import returnsRoutes from './routes/returns.routes.js';
+import analyticsRoutes from './routes/analytics.routes.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 
 export function createApp() {
@@ -30,6 +31,7 @@ export function createApp() {
 
   app.use('/api/auth', authRoutes);
   app.use('/api/returns', returnsRoutes);
+  app.use('/api/analytics', analyticsRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
